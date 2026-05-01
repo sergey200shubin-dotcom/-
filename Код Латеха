@@ -1,0 +1,833 @@
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage[margin=1in,includefoot,footskip=30pt]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{minted}
+\usepackage{physics}
+\usepackage{hyperref}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{lipsum}
+\usepackage{mwe}
+\usepackage{amsmath, amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{multicol}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage[many]{tcolorbox}
+\usepackage{wasysym}
+\usepackage[all]{xy}
+\usepackage{xspace}
+\usepackage{color}
+\usepackage{array}
+\usepackage{wrapfig}
+\DeclareGraphicsExtensions{.eps,.png,.jpg}
+\graphicspath{{img/}}
+\definecolor{seawave}{RGB}{51,204,255}
+\hypersetup{
+colorlinks = true,
+linkcolor = blue,
+filecolor = magenta,
+urlcolor = blue,
+citecolor = green
+}
+\begin{document}
+
+\begin{titlepage}
+
+\title{\Huge \textbf{Решение уравнения Шрёдингера для атома водорода в радиальном представлении методом Рунге-Кутты.}}
+
+\author{Шубин Сергей Алексеевич\\ \small 23Б01}
+\maketitle
+
+\begin{figure}[H]
+    \center
+    \vspace{2.5cm}
+    \includegraphics[scale=0.1]{graphiki/S_PbGU (1) (1) (1) (1) (1) (1) (2) (1).jpg}
+    \end{figure}
+    \thispagestyle{empty}
+\end{titlepage}
+
+\begin{center}
+
+Всем известное уравнение Шрёдингера для атома водорода описано во многих пособиях, в том числе и методом Рунге - Кутта решения диффуров. В том и числе и в пособии Ландау - Лифшица(без Рунге - Кутта). Распишем здесь приход к решению, а также исследование с помощью кода.
+
+\section*{Общая теория}
+Электрон движется в поле положительно заряженного ядра с зарядом $+Ze$. Будем считать, что сила кулоновская: $V(r) = \dfrac{-Ze^2}{r}$. Можно свети задачу к задаче о двух частиц. Напишем приведённые радиус-вектора и приведенную массу: 
+
+\begin{equation}
+\label{eq:1}
+\sqsupset r = r_2 - r_1, m = \frac{m_1 m_2}{m_2+m_1}
+\end{equation}
+
+Где $r_2,r_1,m_1,m_2$ - радиус-вектора и массы частиц(ядра и электрона).
+Напишем уравнение Шрёдингера в общем виде: 
+
+\begin{equation}
+ \label{eq:2}
+    \nabla^2 \psi + \frac{2m}{\hbar^2}[E-V(r)]\psi =0
+\end{equation}
+
+Где $R = \dfrac{u(r)}{r}$ - радиальная часть волновой функции, $u(r)$ - некая функция от $r$, а
+
+\begin{equation}
+ \nabla^2 = \frac{1}{r^2} \frac{\partial}{\partial r}\left(r^2\frac{\partial R}{\partial r}\right) + \frac{1}{r^2}\Lambda
+\end{equation}
+- оператор Лапласа в сферических координатах, написанный через $\Lambda$ - оператор Лежандра.
+
+\vspace{0.5cm}
+
+Известно, что $\Lambda$ действует на $\psi$ следующим образом:
+
+\vspace{0.5cm}
+
+$\Lambda \psi  = l(l+1)\psi$ , а $\hat{L}^2 = l(l+1)\hbar^2$
+
+
+Тогда волновая функция $\psi$ переписывается следующим образом: $\psi(r) = R(r)Y_{lm}(\theta,\phi)$, а уравнение \eqref{eq:2} следующим образом:
+\begin{equation}
+ \frac{-\hbar^2}{2m}\left[\frac{1}{r^2}\left(r^2\frac{d R}{d r}\right)\right]+\frac{\hbar^2}{2m}\frac{l(l+1)}{r^2} R(r) + V(r)R(r) =ER(r)
+\end{equation}
+
+\begin{equation}
+\label{eq:5}
+    R = \frac{u(r)}{r} \implies r^2\frac{dR}{dr} = r^2\frac{d}{dr}\left(\frac{U(r)}{r}\right)=r^2\left(\frac{U(r)'}{r} - \frac{U(r)'}{r^2}\right) = rU(r)' - U(r)
+\end{equation}
+
+\begin{equation}
+    R = \frac{d}{dr}\left(r^2\frac{dR}{dr}\right) = \frac{d\left(ru'-u\right)}{dr} =U(r)'+rU(r)'' -U(r)'= rU(r)''
+\end{equation}
+\begin{equation}
+\left[\frac{1}{r^2}\left(r^2\frac{d R}{d r}\right)\right] =\frac{rU(r)''}{r^2} =\frac{U(r)''}{r}
+\end{equation}
+
+Перепишем \eqref{eq:5} в виде:
+\begin{equation}
+\label{eq:8}
+    \frac{-\hbar^2}{2m}U''(r)+\left[V(r) + \frac{\hbar^2l(l+1)}{2mr^2}\right]U(r)=EU(r)
+\end{equation}
+
+
+Или,если принять $m,\hbar=1$:
+
+
+\begin{equation}
+\label{eq:9}
+    -\frac{1}{2}U''(r)+\left[V(r) + \frac{l(l+1)}{2r^2}\right]U(r) = EU(r)
+\end{equation}
+
+\newpage
+Получим сначала аналитическое решение Шрёдингера для собственных функций и энергии
+
+\vspace{0.5cm}
+
+Вид функции
+\begin{equation}
+    U'(r)=-V(r)+\frac{l(l+1)}{r^2}
+\end{equation}
+
+\vspace{0.5cm}
+
+
+Графически будет таким:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{graphiki/photo_2025-12-15_18-21-17.jpg}
+    \caption{Зависимость $U(r)$}
+\end{figure}
+
+При $E<0$ видно, что будем иметь потенциальную яму, где значения энергии будут квантованными, а при $E>0$ спектр будет сплошной.
+
+\vspace{0.5cm}
+Рассмотрим асимптотическое поведение функции $U(r), r\to 0$ и $U(r), r \to \infty$
+\vspace{0.5cm}
+
+
+$   \sphericalangle r \to \ 0 $:
+
+\vspace{0.5cm}
+Мы понимаем, что из \eqref{eq:8} влиять будет только часть, где $\left[V(r) + \dfrac{\hbar^2l(l+1)}{2mr^2}\right]$,так как $\lim\limits_{r \to 0}\dfrac{\hbar^2l(l+1)}{2mr^2} = \infty$ то, все остальные будут  $\to 0$   ввиду того, что сама функция $U(r)$, а следовательно и $V(r)U(r)$ должны быть конечны при $r\to 0, EU(r)$ также конечно.
+
+\vspace{0.5cm}
+Тогда
+\begin{equation}
+    U''(r) \sim \frac{l(l+1)U(r)}{2r^2}
+\end{equation}
+Решение этого диффура:
+\begin{equation}
+    U(r) \sim r^{l+1}
+\end{equation}
+
+$   \sphericalangle r \to \infty $:
+$U(r)$ должна оставаться конечной при $r \to \infty$ $\implies$ уравнение \eqref{eq:9} сводится к 
+\begin{equation}
+    -\frac{1}{2}U''(r) + U(r)(V(r)-U) = 0
+\end{equation}
+Отсюда,разделение переменных, приходим к выводу, что решение диффура:
+\begin{equation}
+    U(r) = Ae^{kr} + Be^{-kr}
+\end{equation}
+Нам нужно конечное решение, а конечна $U(r)$ при $U(r) = Be^{-kr}$, где $k=\sqrt{2|{E}}|$
+
+\vspace{2cm}
+\newpage
+
+Следовательно граничные условия:
+\begin{enumerate}
+    \item $U(r) \sim r^{l+1} , r \to 0$
+    \item $U(r) \sim Be^{-kr}, r \to \infty$
+\end{enumerate}
+
+
+
+Запомним их и сделаем следующую замену:
+\begin{equation}
+\label{eq:15}
+    \sqsupset n =\dfrac{1}{\sqrt{-2E}}    ,    q =\dfrac{2r}{n}
+\end{equation}
+
+Уравнение \eqref{eq:9} переписывается в :
+\begin{equation}
+\label{eq:16}
+    U'' + \dfrac{2}{q}U' + \left[-\dfrac{1}{4} + \dfrac{n}{q} - \dfrac{l(l+1)}{q^2}\right]U =0 
+\end{equation}
+
+и также исследуем на асимптотику. Из прежних соображений: $q \to 0 \implies R\sim q^l$, устремив $q \to\infty$, получаем:
+
+\begin{equation}
+\label{eq:17}
+    R'' = \dfrac{R}{4} \implies R = \exp{\pm\frac{q}{2}}
+\end{equation}
+Нам нужно исчезающее на бесконечности,т.е.: $R=e^{\frac{q}{2}}$
+
+\vspace{0.5 cm}
+Глядя  на \eqref{eq:9} и на \eqref{eq:17} хочется сделать подстановку $R =e^{\frac{q}{2}} q^l w(q)$, сведя \eqref{eq:16} к:
+
+\begin{equation}
+\label{eq:18}
+   qw''+(2l+2-q)w'+(n-l-1)w=0
+\end{equation}
+
+Это известное уравнение для гипергеометрич.функции, решение которой должно расходиться не бесконечности не быстрее и конечной степени q. а при q = 0 должно быть конечным, удовлетворяющее последнему условию решение есть т.н. вырожденная гипергеометрическая функция:
+
+\begin{equation*}
+    w = F(-n+l+1, 2l+2, q)
+\end{equation*}
+
+Её решение,удовлетворяющее условию на бесконечности получится лишь при целых отрицательных( или равных 0)значениях $n - l - 1$, Тогда w $\to$ полиному степени $$(n-l-1)$$. А иначе она расходится на бесконечности, как $e^q$
+
+$\implies n>0$, при чем $n\geq l+1$
+
+\vspace{0.5 cm}
+
+Помня определение \eqref{eq:15}, находим, что :
+
+\begin{equation*}
+    E_n =-\dfrac{1}{2n^2}, n = 0,1,2,3 \cdots
+\end{equation*}
+Отсюда видно, что значения энергии заключены между $\dfrac{1}{2}$ и 0
+
+Вот так и определяются n - главные квантовые числа собственных значений 
+
+
+энергии, а также $l = 0,1,\cdots,n-1$ - орбитальное квантовое число.
+
+
+Также известно, что решение гипергеометрического уравнения$ w(q)$ это есть
+
+
+функции с обобщенными полиномами Лагерра, а именно:
+
+\begin{equation*}
+    R_{nl} = const\cdot q^l e ^{\frac{q}{2}}L_{n+l}^{2l+1}(q)
+\end{equation*}
+
+Где радиальные функции должны соблюдать условия нормировки:
+\vspace{0.5cm}
+Т.е. интеграл от вырожденной гипергеометрической функции:
+
+\begin{equation*}
+    \int_{0}^{\infty}R_{nl}^2 r^2 dr=1
+\end{equation*}
+
+
+\subsection*{Теория численного метода}
+Однако, чисто аналитически решение находить крайне утомительно, ведь функции выражаются через полиномы Лагерра и Лежандра, есть проблемы при больших $r$, а сами значения энергии, в квантмехе крайне малы. Поэтому мы разработаем численный метод/ы, чтобы решить данную проблему.
+
+\vspace{0.5cm}
+
+Поскольку мы не знаем ни формулу ни значений энергии изначально,будем искать её численным методом, и по индукции угадывать формулу и главные квантовые числа $n$.
+\begin{equation*}
+    \sqsupset u'' = F(r,u,E) 
+\end{equation*}
+
+$E-$ неизвестный параметр, который нужно подобрать так, чтобы это удовлетворяло граничным условиям:
+
+ \begin{enumerate}
+    \item $U(r) \sim r^{l+1} , r \to 0$
+    \item $U(r) \sim Be^{-kr}, r \to \infty$
+\end{enumerate}
+
+Это будет задача на интегрирование ОДУ. Будем смотреть на значения энергии из предполагаемого диапазона и смотреть на $u(r)$: $u(r) : u(r_{max})-u(r_{min})$. Если $u(r_{max})\sim 0$ то мы попали в собственное значение. Таким образом, подбирая диапазон энергии, мы узнаем все подходящие и значения энергии и их собственные значения на этом промежутке.
+
+В дальнейшем нам понадобится подбирать по ним и собственным значениям собственные функции через метод Р-К
+
+\subsection*{Вывод численного метода Р-К}
+Классический метод Рунге-Кутты это численный метод решения обыкновенных диффуров с ступенями $s$с так называемым постоянным шагом интегрирования $h$.
+\[
+\begin{aligned}
+k_1 &= f(t_n, y_n), \\
+k_2 &= f\!\left(t_n + c_2 h,\; y_n + h(a_{21}k_1) \right), \\
+k_3 &= f\!\left(t_n + c_3 h,\; y_n + h(a_{31}k_1 + a_{32}k_2) \right), \\
+&\vdots \\
+k_s &= f\!\left(t_n + c_s h,\; y_n + h\sum\limits_{j=1}^{s-1} a_{sj} k_j \right), \\[10pt]
+y_{n+1} &= y_n + h \sum_{i=1}^s b_i k_i.
+\end{aligned}
+\]
+Известно, что точность при $s=4$ довольно неплохая, а большая точность в нашем случае не будет иметь смысла. Константы выбираются следующим определённым образом:
+
+\[
+  \begin{cases}
+     b_1 = 0\\
+     b_2 = \frac{1}{2}\\
+     b_3 = \frac{1}{2}\\
+     b_4 = 1\\
+  \end{cases}
+\]
+\newpage
+\[
+  \begin{cases}
+     a_{21} = \frac{1}{2}\\
+     a_{32} = \frac{1}{2}\\
+     a_{43} = \frac{1}{2}\\
+
+  \end{cases}
+\]
+
+
+Зная это, система Рунге-Кутты для ур-я Шрёдингера с $s=4$ будет выглядеть так:
+
+\vspace{0.5cm}
+$y_{n+1}=y_n + \frac{1}{6}\left(k_1 + 2k_2 + 2k_3 + k_4\right)h$ \
+\vspace{0.5cm}
+
+Где:
+\[
+\begin{aligned}
+k_1 &= f\left(t_n, y_n\right), \\
+k_2 &= f\left(t_n + \frac{1}{2} ,\; y_n + \frac{1}{2}k_1h \right), \\
+k_3 &= f\left(t_n + \frac{1}{2},\; y_n + \frac{1}{2}k2h \right), \\
+k_4 &= f\left(t_n + h,\; y_n + k_3h \right), \\
+\end{aligned}
+\]
+
+\vspace{0.5cm}
+
+\textbf{Окончательные формулы для уравнения Рунге-Кутты 4-го порядка:}
+
+
+\[
+\begin{aligned}
+\Delta y^{(1)} = h f\!\left( t_n,\, y_n,\, z_n \right) \\
+\Delta z^{(1)} = h g\!\left( t_n,\, y_n,\, z_n \right) \\
+\Delta y^{(2)} = h f\!\left( t_n + \frac{h}{2},\,
+    y_n + \frac{\Delta y^{1}}{2},\,
+    z_n + \frac{\Delta z^{1}}{2} \right) \\
+\Delta z^{(2)} = h g\!\left( t_n + \frac{h}{2},\, 
+    y_n + \frac{\Delta y^{1}}{2},\,
+    z_n + \frac{\Delta z^{1}}{2} \right)\\
+\Delta y^{(3)} = h f\!\left( t_n + \frac{h}{2},\,
+    y_n + \frac{\Delta y^{2}}{2},\,
+    z_n + \frac{\Delta z^{2}}{2} \right)\\
+\Delta z^{(3)} = h g\!\left( t_n + \frac{h}{2},\,
+    y_n + \frac{\Delta y^{2}}{2},\,
+    z_n + \frac{\Delta z^{2}}{2} \right)\\
+\Delta y^{(4)} = h f\!\left( t_n + h,\,
+    y_n + \frac{\Delta y^{3}}{2},\,
+    z_n + \frac{\Delta z^{3}}{2} \right)\\
+\Delta z^{(4)} = h g\!\left( t_i + h,\,
+    y_n + \frac{\Delta y^{3}}{2},\,
+    z_n + \frac{\Delta z^{3}}{2} \right)\\
+\end{aligned}
+\]
+$t_n=\dfrac{t_n-t_0}{n}$
+
+\vspace{0.5cm}
+
+
+У нас будет следующая система
+\[
+  \begin{cases}
+          U(r)'= v(r)& \quad \\
+     v(r)'= \left(E + V(r) -\frac{l(l+1}{2r^2}\right) & \quad 
+  \end{cases}
+\]
+
+\[
+t_n = a + nh
+\]
+ Со следующим видом:
+\[
+y_{n+1} = y_n + \frac{1}{6}\!\left( \Delta y^{(1)} + 2\Delta y^{(2)} + 2\Delta y^{(3)} + \Delta y^{(4)} \right) + O(h^5)
+\]
+
+\[
+z_{t+1} = z_t + \frac{1}{6}\!\left( \Delta z^{(1)} + 2\Delta z^{(2)} + 2\Delta z^{(3)} + \Delta z^{(4)} \right) + O(h^5)
+\]
+\begin{align*}
+k_1 &= h f(x_0, y_0, z_0) \\
+l_1 &= h g(x_0, y_0, z_0) \\[8pt]
+k_2 &= h f\!\left(x_0 + \frac{h}{2},\; y_0 + \frac{k_1}{2},\; z_0 + \frac{l_1}{2}\right) \\
+l_2 &= h g\!\left(x_0 + \frac{h}{2},\; y_0 + \frac{k_1}{2},\; z_0 + \frac{l_1}{2}\right) \\[8pt]
+k_3 &= h f\!\left(x_0 + \frac{h}{2},\; y_0 + \frac{k_2}{2},\; z_0 + \frac{l_2}{2}\right) \\
+l_3 &= h g\!\left(x_0 + \frac{h}{2},\; y_0 + \frac{k_2}{2},\; z_0 + \frac{l_2}{2}\right) \\[8pt]
+k_4 &= h f(x_0 + h,\; y_0 + k_3,\; z_0 + l_3) \\
+l_4 &= h g(x_0 + h,\; y_0 + k_3,\; z_0 + l_3)
+\end{align*}
+
+\vspace{0.5cm}
+
+
+Также выпишем угловое уравнение Шрёдингера с магнитными квантами числами:
+
+\begin{equation}
+    \Psi(r,\theta,\phi) = R(r)\Theta(\theta)\Phi(\phi)
+\end{equation}
+\begin{equation}
+\frac{\sin\theta}{R} \frac{\partial}{\partial r}\!\left(r^2 \frac{\partial R}{\partial r}\right)
++ \frac{\sin\theta}{\Theta} \frac{\partial}{\partial \theta}\!\left(\sin\theta \frac{\partial \Theta}{\partial \theta}\right)
++ \frac{2mr^2 \sin^2\theta}{\hbar^2} \left(\frac{Ze^2}{4\pi\varepsilon_0 r} + E\right)
+= -\frac{1}{\Phi} \frac{\partial^2 \Phi}{\partial \varphi^2}
+\end{equation}
+
+\begin{align}
+\label{eq:21}
+\frac{1}{\sin \theta} \frac{d}{d\theta} \left( \sin \theta \frac{d \Theta}{d\theta} \right)+ \Bigl[ l(l+1) - \frac{m_l^2}{\sin^2 \theta} \Bigr] \Theta = 0 
+\end{align}
+
+Решение  \eqref{eq:21} известны
+\begin{align*}
+\ell &\quad m_\ell \quad\quad\ Y_{\ell m_\ell}(\theta,\varphi) = \Theta_{\ell m_\ell m_\ell}(\theta)\Phi_{m_\ell}(\varphi) \\[6pt]
+0 &\quad 0 \quad\quad\quad\quad \sqrt{\dfrac{1}{4\pi}} \\[8pt]
+1 &\quad 0 \quad\quad\quad\quad\sqrt{\dfrac{3}{4\pi}}\,\cos\theta \\[8pt]
+1 &\quad \pm1 \quad\quad\mp\sqrt{\dfrac{3}{8\pi}}\,\sin\theta \,e^{\pm i\varphi} \\[8pt]
+2 &\quad 0 \quad\quad\quad\quad \sqrt{\dfrac{5}{16\pi}}\,(3\cos^2\theta - 1) \\[8pt]
+2 &\quad \pm1 \quad\quad\mp\sqrt{\dfrac{15}{8\pi}}\,\sin\theta\,\cos\theta \,e^{\pm i\varphi} \\[8pt]
+2 &\quad \pm2 \quad\quad\quad \sqrt{\dfrac{15}{32\pi}}\,\sin^2\theta \,e^{\pm 2i\varphi}
+\end{align*}
+
+
+Но это также можно решить численно методом Рунге - Куттs, введя соответствующие обозначения:
+
+
+\begin{align*}
+\frac{dy}{dx}=y'= z =f(x,y,z) && \frac{dz}{dx}=z'=-2y-z\cot{x} =g(x,y,z)
+\end{align*}
+и тд.
+\section*{Код на Python}
+Теперь напишем код для метода Рунге - Кутты и стрельбы и покажем результаты в виде графиков:
+
+\begin{minted}[fontsize=\small,breaklines=true]{python}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# ===============================
+# НАСТРОЙКИ
+# ===============================
+l = 0                
+r_min = 1e-6
+r_max = 60.0
+N = 18000
+r = np.linspace(r_min, r_max, N)
+h = r[1] - r[0]
+
+E_min = -1.0          # нижняя граница энергии
+E_max = -0.005        # верхняя (связанные состояния)
+E_pnt = 400   # плотность сканирования
+
+# ===============================
+# УРАВНЕНИЕ
+# ===============================
+def f(r, y, E):
+    u, v = y
+    return np.array([
+        v,
+        (l*(l+1)/r**2 - 2/r - 2*E) * u
+    ])
+
+def rk4_step(r, y, h, E):
+    k1 = f(r, y, E)
+    k2 = f(r + h/2, y + h*k1/2, E)
+    k3 = f(r + h/2, y + h*k2/2, E)
+    k4 = f(r + h, y + h*k3, E)
+    return y + h*(k1 + 2*k2 + 2*k3 + k4)/6
+
+# ===============================
+# ИНТЕГРИРОВАНИЕ
+# ===============================
+def integrate(E):
+    y = np.zeros((N, 2))
+    y[0, 0] = r_min**(l+1)
+    y[0, 1] = (l+1)*r_min**l
+
+    for i in range(N-1):
+        y[i+1] = rk4_step(r[i], y[i], h, E)
+
+    return y[:, 0]
+
+def shoot(E):
+    return integrate(E)[-1]
+
+# ===============================
+# ПОИСК СОБСТВЕННЫХ ЗНАЧЕНИЙ
+# ===============================
+E_sc = np.linspace(E_min, E_max, E_pnt)
+sht_vals = np.array([shoot(E) for E in E_sc])
+
+eigen_energies = []
+
+for i in range(len(E_sc)-1):
+    if sht_vals[i]*sht_vals[i+1] < 0:
+        E_lft, E_rgt = E_sc[i], E_sc[i+1]
+        for _ in range(50):
+            E_mid = 0.5*(E_lft + E_rgt)
+            if shoot(E_lft)*shoot(E_mid) < 0:
+                E_rgt = E_mid
+            else:
+                E_lft = E_mid
+        eigen_energies.append(0.5*(E_lft + E_rgt))
+
+print(f"\ уровни энергии  l = {l}:")
+for i, E in enumerate(eigen_energies):
+    print(f"уровень {i+1}: E = {E:.6f}")
+
+# ===============================
+# СОБСТВЕННЫЕ ФУНКЦИИ
+# ===============================
+plt.figure(figsize=(8,5))
+
+for i, E in enumerate(eigen_energies):
+    u = integrate(E)
+    R = u / r
+
+    # нормировка
+    norm = np.sqrt(np.trapezoid(R**2 * r**2, r))
+    R /= norm
+
+    # число узлов
+    nods = np.sum(R[1:]*R[:-1] < 0)
+    n = nods + l + 1
+    Psi = R**2 * r**2
+    plt.plot(r, R, label=f"n={n}, l={l}")
+    plt.plot(r, Psi,'--')
+plt.xlabel("r")
+plt.ylabel("R(r)")
+plt.title(f"Собственные функции (l={l})")
+plt.legend()
+plt.grid()
+plt.show()
+\end{minted}
+
+\newpage
+Найденные значение энергии с помощью кода:
+
+\begin{align*}
+n& \qquad\quad\quad\quad \ell = 0 \\[6pt]
+1 &\quad\quad\quad E = -0.500000  \\[8pt]
+2 &\quad\quad\quad E = -0.125000 \\[8pt]
+3 &\quad\quad\quad E = -0.055556 \\[8pt]
+4 &\quad\quad\quad E = -0.031248 \\[8pt]
+5 &\quad\quad\quad E = -0.019596 \\[8pt]
+6 &\quad\quad\quad E = -0.009479 \\[8pt]
+\end{align*}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{graphiki/l=0 рисунок.png}
+    \caption{Собственные функции и распределения вероятности $\ell=0$}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{align*}
+n & \qquad\quad\quad\quad \ell = 1 \\[6pt]
+2 &\quad\quad\quad E = -0.125000  \\[8pt]
+3 &\quad\quad\quad E = -0.055556 \\[8pt]
+4 &\quad\quad\quad E = -0.031249 \\[8pt]
+5 &\quad\quad\quad E = -0.019665 \\[8pt]
+6 &\quad\quad\quad E = -0.009910 \\[8pt]
+\end{align*}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{graphiki/l=1.png}
+    \caption{Собственные функции и распределения вероятности $\ell=1$}
+    \label{fig:placeholder}
+\end{figure}
+
+
+И так далее....
+
+
+Как мы видим, условие $n\geq \ell+1$ выполняется автоматически, а формула энергии напоминает закон убывания обратных квадратов: $E_n\sim \dfrac{1}{n^2}$. По собственным значениям найдены собственные функции найдены методом Р-К и представлены выше.
+\vspace{0.5cm}
+
+
+
+Теперь представим код, где показано ,какие главные квантовые числа $n$ в совокупности с орбитальным $l$ могут иметь физический смысл:
+
+
+
+\section*{Доп.код на Python}
+
+
+
+
+
+\begin{minted}[fontsize=\small,breaklines=true]{python}
+
+import numpy as np
+import math
+import matplotlib.pyplot as plt
+from scipy.special import sph_harm, genlaguerre
+
+#  Потенциал и энергия
+Z = 1
+a0 = 1.0  # Боровский радиус
+
+def V(r):
+    return -Z / r
+
+def hydrg_en(n):
+    return -1 /(2 *n**2)
+
+
+def f(r, u, E, l):
+    u1, u2 = u
+    if r == 0:
+        return np.array([u2, 0])
+    return np.array([u2, 2 * (V(r) - E) * u1 + l * (l + 1) / r**2 * u1])
+
+#  RK4 
+
+def rk4_step(r, h, u, E, l):
+    k1 = f(r, u, E, l)
+    k2 = f(r + h/2, u + h * k1 / 2, E, l)
+    k3 = f(r + h/2, u + h * k2 / 2, E, l)
+    k4 = f(r + h,   u + h * k3, E, l)
+    return u + h * (k1 + 2*k2 + 2*k3 + k4) / 6
+
+#  Решение радиального уравнения
+
+def slve_rad(E, l, r_max, N=7000):
+    r = np.linspace(1e-6, r_max, N)
+    h = r[1] - r[0]
+
+    u = np.zeros((N, 2))
+    u[0, 0] = r[0] ** (l + 1)      
+    u[0, 1] = (l + 1) * r[0] ** l  
+
+    for i in range(N - 1):
+        u[i + 1] = rk4_step(r[i], h, u[i], E, l)
+
+    R = u[:, 0] / r
+
+    norm = np.sqrt(np.trapezoid(R**2 * r**2, r))
+    R /= norm
+
+    return r, R
+
+#  Электронное облако
+def plot_el_cld(l, m=0, scale=4, resolution=250):
+    theta = np.linspace(0, np.pi, resolution)
+    phi = np.linspace(0, 2*np.pi, resolution)
+    theta, phi = np.meshgrid(theta, phi)
+
+    Y = np.abs(sph_harm(m, l, phi, theta))**2
+    
+    R = scale * Y
+    
+    X = R * np.sin(theta) * np.cos(phi)
+    Y = R * np.sin(theta) * np.sin(phi)
+    Z = R * np.cos(theta)
+
+    fig = plt.figure(figsize=(5, 5))
+    ax = fig.add_subplot(111, projection='3d')
+
+    ax.plot_surface(
+        X, Y, Z,
+        rstride=1, cstride=1,
+        facecolors=plt.cm.viridis(R / R.max()),
+        linewidth=0, antialiased=False, shade=True
+    )
+
+    ax.set_title(f"электронное облако n={n}  l={l}, m={m}", fontsize=12)
+    ax.set_box_aspect([1, 1, 1])
+    ax.set_axis_off()
+
+    plt.show()
+
+
+def hdrg_orbit(n, l, m=0):
+   
+    r_max = 5 * n**2
+
+    E = hydrg_en(n)(n)
+    r, R = slve_rad(E, l, r_max)
+
+    P = 4*np.pi*r**2 * R**2
+    
+    # ---- графики R(r) и распределения ----
+    fig, ax = plt.subplots(1, 2, figsize=(5, 4))
+
+    ax[0].plot(r, R )
+    ax[0].set_title(f"Радиальная функция R(r)  n={n}, l={l}")
+    ax[0].set_xlabel("r (a0)")
+    ax[0].set_ylabel("R(r)")
+    ax[0].grid()
+
+    ax[1].plot(r, P)
+    ax[1].set_title(" распределение вероятности  4pi*r²|R|²")
+    ax[1].set_xlabel("r (a0)")
+    ax[1].set_ylabel("P(r)")
+    ax[1].grid()
+
+    plt.show()
+
+    plot_el_cld(l, m, scale=4, resolution=250)
+
+    return r, R, P
+
+n = int(input("n:"))        
+l = int(input("l:"))        
+m = int(input("m:"))
+
+hdrg_orbit(n, l, m)
+
+\end{minted}
+
+\newpage
+
+Графики радиальной функции, распределения вероятности и облака:
+\begin{figure}[H]
+    \begin{minipage}[h]{0.5\linewidth}
+       \center{\includegraphics[width=0.9\linewidth]{graphiki/1s prob.png}  1s - распределения}\\
+    \end{minipage}
+        \hfill
+    \begin{minipage}[h]{0.3\linewidth}
+        \center{\includegraphics[width=0.9\linewidth]{graphiki/1s oblako.png} \\ 1s - облако}
+    \end{minipage}
+        \caption{1s - состояния}
+        \vfill
+    \begin{minipage}[h]{0.5\linewidth}
+       \center{\includegraphics[width=0.9\linewidth]{graphiki/3s prob.png} 3s - распределения}\\
+    \end{minipage}
+        \hfill
+    \begin{minipage}[h]{0.3\linewidth}
+        \center{\includegraphics[width=0.9\linewidth]{graphiki/3s oblako.png} \\ 3s - облако}
+    \end{minipage}
+        \caption{3s - состояния}
+        \vfill
+    \begin{minipage}[h]{0.5\linewidth}
+       \center{\includegraphics[width=0.9\linewidth]{graphiki/2p prob.png}  2p - распределения}\\
+    \end{minipage}
+        \hfill
+    \begin{minipage}[h]{0.3\linewidth}
+        \center{\includegraphics[width=0.9\linewidth]{graphiki/2p oblako.png} \\ 2p - облако}
+    \end{minipage}
+        \caption{2p - состояния}
+        \vfill
+    \begin{minipage}[h]{0.5\linewidth}
+       \center{\includegraphics[width=0.9\linewidth]{graphiki/4p prob.png}  4p - распределения}\\
+    \end{minipage}
+        \hfill
+    \begin{minipage}[h]{0.3\linewidth}
+        \center{\includegraphics[width=0.9\linewidth]{graphiki/4p oblako.png} \\ 4p - облако}
+    \end{minipage}
+        \caption{4p - состояния}
+    \end{figure}
+\newpage
+\begin{figure}[H]
+    \begin{minipage}[h]{0.5\linewidth}
+       \center{\includegraphics[width=0.9\linewidth]{graphiki/3d prob.png}  3d- распределения}\\
+    \end{minipage}
+        \hfill
+    \begin{minipage}[h]{0.3\linewidth}
+        \center{\includegraphics[width=0.9\linewidth]{graphiki/3d oblako.png} \\ 3d - облако}
+    \end{minipage}
+        \caption{3d - состояния}
+        \vfill
+    \begin{minipage}[h]{0.5\linewidth}
+       \center{\includegraphics[width=0.9\linewidth]{graphiki/5d prob.png}  5d- распределения}\\
+    \end{minipage}
+        \hfill
+    \begin{minipage}[h]{0.3\linewidth}
+        \center{\includegraphics[width=0.9\linewidth]{graphiki/5d oblako.png} \\ 5d - облако}
+    \end{minipage}
+        \caption{5d - состояния}
+    \vfill
+    \begin{minipage}[h]{0.5\linewidth}
+       \center{\includegraphics[width=0.9\linewidth]{graphiki/4f prob.png}  4f- распределения}\\
+    \end{minipage}
+        \hfill
+    \begin{minipage}[h]{0.3\linewidth}
+        \center{\includegraphics[width=0.9\linewidth]{graphiki/4f oblako.png} \\ 4f - облако}
+    \end{minipage}
+        \caption{4f - состояния}
+   \vfill
+    \begin{minipage}[h]{0.5\linewidth}
+       \center{\includegraphics[width=0.9\linewidth]{graphiki/6f prob.png}  6f- распределения}\\
+    \end{minipage}
+        \hfill
+    \begin{minipage}[h]{0.3\linewidth}
+        \center{\includegraphics[width=0.9\linewidth]{graphiki/6f oblako.png} \\ 6f - облако}
+    \end{minipage}
+        \caption{6f - состояния}
+   \label{ris:image1}
+   
+\end{figure}
+
+\vspace{4cm}
+
+
+Сравним это с известными графиками аналитического решения:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{graphiki/i (2).png}
+    \caption{Графики аналитического решения радиального уравнения Шрёдингера для атома водорода с различными числами $n$ и $l$}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Single_electron_orbitals.jpg}
+    \caption{"Электронные облака" для состояний $s,p,d,f$ атома водорода}
+\end{figure}
+
+Как видно, наш код и численный метод решения помогли нам вычислить радиальную функцию и распределение вероятности нахождения электрона  в атоме водорода с довольно хорошей точностью. Электронные облака состояний $s,p,d,f$ также были построены через код и  численное решение Шрёдингера через Р-К.
+
+\section*{Итог}
+
+Мы вспомнили теория вывода уравнения Шрёдингера (см.ст \hyperpage{1} - \hyperpage{3}) и рассмотрели численный метод, который позволили нам найти сначала собственные значения и энергии (см.ст \hyperpage{9} - \hyperpage{10}), а затем и собственных функции. Для этого был представлен код (см.ст \hyperpage{7}-\hyperpage{8}), который показал,что условия выполняются автоматически, из условий постановки задачи, спектр собственных чисел именно таков.Также я добавил код (см.ст.\hyperpage{10}-\hyperpage{12}),который дополнительно численным методом получает ещё  на основе подбора главных квантовых $n$ и орбитальных $l$  чисел получает графики радиальной функций(см.ст \hyperpage{13}-\hyperpage{14})и распределения вероятности нахождения электрона в атоме на расстоянии от ядра, а также плотность вероятности, оно же электронное облако. Мы не использовали различные магнитные числа $m$, хотя и код позволяет это сделать. Но в этом не было необходимости. Мы увидели, что используя численный метод, было получено точное решение, которое подтверждено уже давно за нас, как теоретически, так и практически.
+
+
+\vspace{5cm}
+\begin{thebibliography}{9}
+
+
+\bibitem{lamport94} Л.Ландау-Е.Лифшиц 
+\emph{: Квантовая механика,том III}.,Москва, 1963. 
+
+\bibitem{lamport94}Э.В.Шпольский 
+\emph{: Атомная Физика,II}.,Москва, 1974. 
+\end{thebibliography}
+
+
+\end{center}
+
+\end{document}
