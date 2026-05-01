@@ -1,0 +1,87 @@
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+l = 0                
+r_min = 1e-6
+r_max = 60.0
+N = 18000
+r = np.linspace(r_min, r_max, N)
+h = r[1] - r[0]
+
+E_min = -1.0          
+E_max = -0.005        
+E_pnt = 400   
+
+def f(r, y, E):
+    u, v = y
+    return np.array([
+        v,
+        (l*(l+1)/r**2 - 2/r - 2*E) * u
+    ])
+
+def rk4_step(r, y, h, E):
+    k1 = f(r, y, E)
+    k2 = f(r + h/2, y + h*k1/2, E)
+    k3 = f(r + h/2, y + h*k2/2, E)
+    k4 = f(r + h, y + h*k3, E)
+    return y + h*(k1 + 2*k2 + 2*k3 + k4)/6
+
+
+def integrate(E):
+    y = np.zeros((N, 2))
+    y[0, 0] = r_min**(l+1)
+    y[0, 1] = (l+1)*r_min**l
+
+    for i in range(N-1):
+        y[i+1] = rk4_step(r[i], y[i], h, E)
+
+    return y[:, 0]
+
+def shoot(E):
+    return integrate(E)[-1]
+
+
+E_sc = np.linspace(E_min, E_max, E_pnt)
+sht_vals = np.array([shoot(E) for E in E_sc])
+
+eigen_energies = []
+
+for i in range(len(E_sc)-1):
+    if sht_vals[i]*sht_vals[i+1] < 0:
+        E_lft, E_rgt = E_sc[i], E_sc[i+1]
+        for _ in range(50):
+            E_mid = 0.5*(E_lft + E_rgt)
+            if shoot(E_lft)*shoot(E_mid) < 0:
+                E_rgt = E_mid
+            else:
+                E_lft = E_mid
+        eigen_energies.append(0.5*(E_lft + E_rgt))
+
+print(f"\ уровни энергии  l = {l}:")
+for i, E in enumerate(eigen_energies):
+    print(f"уровень {i+1}: E = {E:.6f}")
+
+
+plt.figure(figsize=(8,5))
+
+for i, E in enumerate(eigen_energies):
+    u = integrate(E)
+    R = u / r
+
+    
+    norm = np.sqrt(np.trapezoid(R**2 * r**2, r))
+    R /= norm
+
+   
+    nods = np.sum(R[1:]*R[:-1] < 0)
+    n = nods + l + 1
+    Psi = R**2 * r**2
+    plt.plot(r, R, label=f"n={n}, l={l}")
+    plt.plot(r, Psi,'--')
+plt.xlabel("r")
+plt.ylabel("R(r)")
+plt.title(f"Собственные функции (l={l})")
+plt.legend()
+plt.grid()
+plt.show()
